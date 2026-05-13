@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "Match" ADD COLUMN     "phase" TEXT NOT NULL DEFAULT 'Grupos',
+ADD COLUMN     "round" INTEGER NOT NULL DEFAULT 1;

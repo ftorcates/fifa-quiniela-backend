@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String?  // Opcional porque Firebase no siempre lo proporciona
+  displayName String? // Para almacenar el nombre del perfil
+  avatar    String?
+  role      String   @default("USER") // Para diferenciar ADMIN si fuera necesario
+  pools     Pool[]   // Quinielas que el usuario administra
+  tickets   Ticket[] // Participaciones en quinielas
+  createdAt DateTime @default(now())
+}
+
+model Pool {
+  id         String   @id @default(uuid())
+  title      String
+  shortCode  String   @unique
+  price      Float
+  reward     String   // Descripción del premio
+  isActive   Boolean  @default(true)
+  ownerId    String
+  owner      User     @relation(fields: [ownerId], references: [id])
+  tickets    Ticket[]
+  rankings   Ranking[] // Ranking de puntos en la quiniela
+  createdAt  DateTime @default(now())
+}
+
+model Ticket {
+  id            String   @id @default(uuid())
+  status        String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  predictions   Json     // Estructura: { "match_id_1": { "home": 2, "away": 1 }, ... }
+  participantId String
+  participant   User     @relation(fields: [participantId], references: [id])
+  poolId        String
+  pool          Pool     @relation(fields: [poolId], references: [id])
+  rankings      Ranking[] // Ranking de puntos en el ticket
+  createdAt     DateTime @default(now())
+}
+
+model Match {
+  id          String   @id @default(uuid())
+  homeTeam    String
+  awayTeam    String
+  matchDate   DateTime
+  group       String   // Ej: "Group A"
+  phase       String   @default("Grupos")   // Ej: "Group Stage", "Knockout"
+  round       Int      @default(1)                // Ej: 1, 2, 3, etc.
+  homeScore   Int?     // Se llena cuando el partido termina
+  awayScore   Int?
+  isFinished  Boolean  @default(false)
+}
+
+model Ranking {
+  id        String   @id @default(uuid())
+  points    Int      @default(0)
+  ticketId    String   @unique 
+  ticket      Ticket   @relation(fields: [ticketId], references: [id])
+  poolId    String
+  pool      Pool     @relation(fields: [poolId], references: [id])
+  updatedAt DateTime @updatedAt
+}
