@@ -35,7 +35,7 @@ export class TicketsController {
     ) {
         return this.ticketsService.findAllFiltered({
             poolId,
-            participantId: user.uid,
+            participantId: user.id,
             status
         });
     }
